@@ -3,3 +3,5 @@
 /android/src/main/jniLibs/
 /ios/ZanoModule.xcframework/
 /Masonfile.*
+/node.js
+/node.d.ts

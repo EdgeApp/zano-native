@@ -292,7 +292,13 @@ describe('this repository', () => {
       assert.equal(PACK.tools.rust, channel?.[1])
     }
     const pkg = JSON.parse(readFileSync(join(here, 'package.json'), 'utf8'))
-    const natives = ['react-native-monero', 'react-native-zano', 'zcash-native']
+    const natives = [
+      'monero-native',
+      'react-native-monero',
+      'react-native-zano',
+      'zano-native',
+      'zcash-native'
+    ]
     assert.equal(PACK.native, natives.includes(pkg.name))
   })
 
@@ -316,7 +322,7 @@ describe('this repository', () => {
 
   it('builds react-native-monero with Xcode 26, which its iOS target needs', () => {
     const pkg = JSON.parse(readFileSync(join(here, 'package.json'), 'utf8'))
-    if (pkg.name === 'react-native-monero') {
+    if (['monero-native', 'react-native-monero'].includes(pkg.name)) {
       assert.equal(PACK.tools.xcode, '>=26 <27')
       // Host compiles use that Xcode's macOS SDK, not a newer one's.
       assert.ok(
