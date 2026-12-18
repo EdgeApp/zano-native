@@ -58,9 +58,12 @@ interface PackConfig {
 }
 
 /**
- * A native module, built on a Mac: `npm pack`'s prepack runs
- * scripts/update-sources.ts, which builds the Android libraries with the NDK
- * and the iOS xcframework with Xcode, so the tarball carries both. cmake
+ * A native module, built on a Mac. Its binaries come from the
+ * build-native-* scripts, which npm runs only before a publish
+ * (prepublishOnly), so they run here before `npm pack`: build-native-arm64
+ * runs scripts/update-sources.ts for the arm64 Android libraries and the
+ * iOS xcframework, and build-native-host builds the macOS Node addon into
+ * prebuilds/ with node-gyp, so the tarball carries all three. cmake
  * comes from the Android SDK and llvm-objcopy from NDK r29 (older ones
  * refuse its wildcard localize on Mach-O objects), linked into
  * .mason-bin. The script fetches zano_native_lib's LFS objects, so git-lfs
@@ -73,7 +76,9 @@ export const PACK: PackConfig = {
   native: true,
   build: [
     'mkdir -p .mason-bin && ln -sf "$ANDROID_HOME/ndk/29.0.14206865/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objcopy" .mason-bin/llvm-objcopy',
-    'test -x .mason-bin/git-lfs || (mkdir -p .mason-bin && curl -fsSL --retry 3 --retry-all-errors -o .mason-bin/git-lfs.zip https://github.com/git-lfs/git-lfs/releases/download/v3.8.1/git-lfs-darwin-arm64-v3.8.1.zip && echo "0ba10e897e0496412cd86eacaed4ed554c97ddc29bc5c709d28faa5eaaa2222c  .mason-bin/git-lfs.zip" | shasum -a 256 -c - && unzip -jo .mason-bin/git-lfs.zip git-lfs-3.8.1/git-lfs -d .mason-bin && rm .mason-bin/git-lfs.zip)'
+    'test -x .mason-bin/git-lfs || (mkdir -p .mason-bin && curl -fsSL --retry 3 --retry-all-errors -o .mason-bin/git-lfs.zip https://github.com/git-lfs/git-lfs/releases/download/v3.8.1/git-lfs-darwin-arm64-v3.8.1.zip && echo "0ba10e897e0496412cd86eacaed4ed554c97ddc29bc5c709d28faa5eaaa2222c  .mason-bin/git-lfs.zip" | shasum -a 256 -c - && unzip -jo .mason-bin/git-lfs.zip git-lfs-3.8.1/git-lfs -d .mason-bin && rm .mason-bin/git-lfs.zip)',
+    'npm run build-native-arm64',
+    'npm run build-native-host'
   ],
   tools: {
     node: '22',
